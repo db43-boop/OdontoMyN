@@ -2797,7 +2797,8 @@
         const input = document.querySelector(`input[name="${inputName}"]`);
         if (input) {
             input.value = 'CT';
-            input.classList.add('text-blue-600', 'font-bold', 'border-blue-600');
+            input.classList.remove('text-blue-600', 'border-blue-600');
+            input.classList.add('text-red-600', 'font-bold', 'border-red-600');
         }
     }
 
@@ -2815,12 +2816,22 @@
         } catch (err) {}
 
         const cx = bb.x + bb.width / 2;
-        
+
         // --- INICIO DE LA MODIFICACIÓN ---
         const numDiente = parseInt(numero, 10);
-        const esTresRaices = [16, 17, 18, 26, 27, 28, 54, 55, 64, 65].includes(numDiente);
-        const factorAltura = esTresRaices ? 1.35 : 0.78;
-        
+        const esTemporalSuperior = numDiente >= 51 && numDiente <= 65;
+        const esPermanenteSuperior = numDiente >= 11 && numDiente <= 28;
+
+        let factorAltura = 0.78;
+
+        if (esTemporalSuperior) {
+            const esMolarTempSup = [54, 55, 64, 65].includes(numDiente);
+            factorAltura = esMolarTempSup ? 0.85 : 0.78;
+        } else if (esPermanenteSuperior) {
+            const esMolarPermSup = [16, 17, 18, 26, 27, 28].includes(numDiente);
+            factorAltura = esMolarPermSup ? 1.35 : 0.78;
+        }
+
         const cy = bb.y + bb.height * factorAltura;
         // --- FIN DE LA MODIFICACIÓN ---
 
@@ -2834,14 +2845,13 @@
         circle.setAttribute('stroke', '#dc2626');
         circle.setAttribute('stroke-width', '2');
         circle.setAttribute('fill', 'none');
-        
+
         circle.style.stroke = '#dc2626';
         circle.style.strokeWidth = '2';
         circle.style.fill = 'none';
 
         grupoDiente.appendChild(circle);
     }
-
             } else if (op.codigo === "1.15") {
 
                 const inputName = nombreInputParaDiente(tipo, numero);
@@ -4490,7 +4500,42 @@ function dibujarGiroversionDiente(grupoDiente, valorCasilla) {
 
             cerrarModal();
             }
+function calcularCentroCoronaTemporal(bb, numero) {
+    const numDiente = parseInt(numero, 10);
+    const esTemporal = numDiente >= 50; // 5x, 6x, 7x, 8x
 
+    let factorAltura;
+
+    if (esTemporal) {
+        // Ajustes exclusivos para dientes temporales
+        const esTemporalSuperior = numDiente >= 51 && numDiente <= 65;
+        const esMolarTemporal = [54, 55, 64, 65, 74, 75, 84, 85].includes(numDiente);
+
+        if (esTemporalSuperior) {
+            factorAltura = esMolarTemporal ? 1.25 : 0.80;
+        } else {
+            // Temporales inferiores
+            factorAltura = esMolarTemporal ? 0.80 : 0.75;
+        }
+    } else {
+        // Ajustes exclusivos para dientes permanentes
+        const esTresRaices = [16, 17, 18, 26, 27, 28].includes(numDiente);
+        const esSuperior = numDiente >= 11 && numDiente <= 28;
+
+        if (esSuperior) {
+            factorAltura = esTresRaices ? 1.35 : 0.78;
+        } else {
+            // Permanentes inferiores
+            factorAltura = 0.78;
+        }
+    }
+
+    const cx = bb.x + bb.width / 2;
+    const cy = bb.y + bb.height * factorAltura;
+    const r = bb.width * 0.55;
+
+    return { cx, cy, r };
+}
       function dibujarCoronaDefinitiva(grupoDiente, numeroDiente = null) {
     grupoDiente.querySelectorAll('.marca-corona-definitiva').forEach(p => p.remove());
 
@@ -6172,8 +6217,21 @@ const siglasRestauracion = MATERIALES_RESTAURACION.map(m => m.sigla);
                         grupoDiente.appendChild(punta);
                     }
 
-                // --- B. CORONA TEMPORAL (CT) ---
+               // --- B. CORONA TEMPORAL (CT) ---
 else if (valorCasilla === 'CT') {
+    const inputName = typeof nombreInputParaDiente === 'function' && typeof tipo !== 'undefined'
+        ? nombreInputParaDiente(tipo, num)
+        : null;
+
+    const input = inputName
+        ? document.querySelector(`input[name="${inputName}"]`)
+        : elemento.querySelector('input');
+
+    if (input) {
+        input.classList.remove('text-blue-600', 'border-blue-600');
+        input.classList.add('text-red-600', 'font-bold', 'border-red-600');
+    }
+
     grupoDiente.querySelectorAll('.marca-corona-temporal').forEach(p => p.remove());
     let bb = { x: 2, y: 2, width: 24, height: 71 };
     try {
@@ -6183,12 +6241,22 @@ else if (valorCasilla === 'CT') {
     } catch (err) {}
 
     const cx = bb.x + bb.width / 2;
-    
+
     // --- INICIO DE LA MODIFICACIÓN ---
     const numDiente = parseInt(num, 10);
-    const esTresRaices = [16, 17, 18, 26, 27, 28, 54, 55, 64, 65].includes(numDiente);
-    const factorAltura = esTresRaices ? 1.35 : 0.78;
-    
+    const esTemporalSuperior = numDiente >= 51 && numDiente <= 65;
+    const esPermanenteSuperior = numDiente >= 11 && numDiente <= 28;
+
+    let factorAltura = 0.78;
+
+    if (esTemporalSuperior) {
+        const esMolarTempSup = [54, 55, 64, 65].includes(numDiente);
+        factorAltura = esMolarTempSup ? 0.85 : 0.78;
+    } else if (esPermanenteSuperior) {
+        const esMolarPermSup = [16, 17, 18, 26, 27, 28].includes(numDiente);
+        factorAltura = esMolarPermSup ? 1.35 : 0.78;
+    }
+
     const cy = bb.y + bb.height * factorAltura;
     // --- FIN DE LA MODIFICACIÓN ---
 
@@ -6204,7 +6272,6 @@ else if (valorCasilla === 'CT') {
     circle.setAttribute('fill', 'none');
     grupoDiente.appendChild(circle);
 }
-
                     // --- C. FRACTURA (FR) ---
                     else if (valorCasilla === 'FR') {
                         grupoDiente.querySelectorAll('.marca-fractura').forEach(p => p.remove());
@@ -6627,6 +6694,9 @@ else {
 </body>
 
 </html>
+
+
+
 
 
 
