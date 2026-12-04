@@ -46,7 +46,7 @@ def _columnas_presupuesto():
 
 def _columnas_evolucion():
     cols = []
-    for i in range(1, 12):
+    for i in range(1, 22):
         cols += [
             f"evo_fecha_{i}",
             f"evo_tratamiento_{i}",
@@ -125,6 +125,8 @@ def _definiciones_columnas():
         "imagenes_dientes TEXT",
         "caras_restauracion TEXT",
         "caras_restauracion_temp TEXT",
+        "notas_endodoncia TEXT",
+        "endodoncia_multirraiz TEXT",
     ]
     definiciones += [f"{nombre} TEXT" for nombre in _columnas_examen_clinico()]
     definiciones += [f"{nombre} TEXT" for nombre in _columnas_odontograma()]
@@ -171,6 +173,8 @@ def _nombres_columnas():
         "imagenes_dientes",
         "caras_restauracion",
         "caras_restauracion_temp",
+        "notas_endodoncia",
+        "endodoncia_multirraiz",
     ]
     nombres += _columnas_examen_clinico()
     nombres += _columnas_odontograma()
