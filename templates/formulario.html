@@ -55,6 +55,31 @@
         #odontogram .tooth.selected path { stroke: #1d4ed8; }
         #odontogram .tooth.selected text { fill: #1d4ed8; }
 
+        .tooltip-endo {
+            position: fixed;
+            z-index: 80;
+            background: #ffffff;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.7rem;
+            font-size: 0.72rem;
+            line-height: 1.35;
+            max-width: 240px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            pointer-events: auto;
+            display: none;
+        }
+        .tooltip-endo .endo-badge {
+            display: inline-block;
+            background: #2563eb;
+            color: #fff;
+            font-weight: 700;
+            padding: 0.05rem 0.35rem;
+            border-radius: 0.25rem;
+            margin-right: 0.35rem;
+        }
+
         .tabs-container { display: flex; gap: 0; border-bottom: 2px solid #000000; margin-bottom: 1.5rem; }
 
         .tab-btn { padding: 0.75rem 1.5rem; font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: all 0.2s ease; border-bottom: 2px solid transparent; color: #64748b; background: #f8fafc; }
@@ -3296,6 +3321,14 @@ else if (op.codigo === "1.17") {
                 const lista = document.getElementById('listaOpcionesCOP');
                 const notaPrevia = notasEndodoncia[dienteSeleccionado.numero] || '';
 
+                // Leer medidas previas guardadas en endodonciaMulti para este diente
+                const multiPrevio = endodonciaMulti[dienteSeleccionado.numero] || {};
+                const raicesPrevias = multiPrevio.raices || {};
+                const medidaMesialPrevia = raicesPrevias.mesial ? raicesPrevias.mesial.medida || '' : '';
+                const medidaDistalPrevia = raicesPrevias.distal ? raicesPrevias.distal.medida || '' : '';
+                const medidaPalatinoPrevia = raicesPrevias.palatino ? raicesPrevias.palatino.medida || '' : '';
+                const medidaUnicaPrevia = raicesPrevias.unica ? raicesPrevias.unica.medida || '' : '';
+
                 if (esTresRaices) {
                     lista.innerHTML = `
                         <li class="mb-2 font-bold text-slate-700 text-xs uppercase bg-blue-50 p-2 rounded border border-blue-200">
@@ -3311,6 +3344,30 @@ else if (op.codigo === "1.17") {
                             <button type="button" class="p-1.5 border border-indigo-300 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-xs" onclick="guardarEndodonciaMultirraiz('PP', 'todas')">Todas (PP)</button>
                             <button type="button" class="p-1.5 border border-emerald-300 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs" onclick="guardarEndodonciaMultirraiz('TC', 'todas')">Todas (TC)</button>
                         </div>
+                                                <li class="mt-2 pt-2 border-t border-slate-200">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Medida por raíz (mm):</label>
+                            <div class="grid grid-cols-3 gap-2 mb-2">
+                                <div>
+                                    <label class="text-[0.6rem] block text-slate-500 mb-0.5">Mesial</label>
+                                    <input type="text" id="medida-mesial" placeholder="00" value="${medidaMesialPrevia}" class="w-full p-1 border border-slate-300 rounded text-xs bg-white" />
+                                </div>
+                                <div>
+                                    <label class="text-[0.6rem] block text-slate-500 mb-0.5">Palatino</label>
+                                    <input type="text" id="medida-palatino" placeholder="00" value="${medidaPalatinoPrevia}" class="w-full p-1 border border-slate-300 rounded text-xs bg-white" />
+                                </div>
+                                <div>
+                                    <label class="text-[0.6rem] block text-slate-500 mb-0.5">Distal</label>
+                                    <input type="text" id="medida-distal" placeholder="00" value="${medidaDistalPrevia}" class="w-full p-1 border border-slate-300 rounded text-xs bg-white" />
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="mt-2 pt-2 border-t border-slate-200">
+                            <button type="button" class="w-full text-center p-2 border border-blue-300 rounded bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs transition" onclick="guardarMedidasModalEndo('tres')">
+                                Guardar medidas de raíces
+                            </button>
+                        </li>
+
                         <li class="mt-2 pt-2 border-t border-slate-200">
                             <label class="block text-xs font-bold text-slate-700 mb-1">Observación:</label>
                             <input type="text" id="inputNotaEndodoncia" value="${notaPrevia}" placeholder="Detalle del tratamiento..." class="w-full p-2 border border-slate-300 rounded text-xs outline-none focus:border-blue-500 bg-white" />
@@ -3335,6 +3392,26 @@ else if (op.codigo === "1.17") {
                             <button type="button" class="p-1.5 border border-indigo-300 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-xs" onclick="guardarEndodonciaMultirraiz('PP', 'todas')">Ambas (PP)</button>
                             <button type="button" class="p-1.5 border border-emerald-300 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs" onclick="guardarEndodonciaMultirraiz('TC', 'todas')">Ambas (TC)</button>
                         </div>
+                        <li class="mt-2 pt-2 border-t border-slate-200">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Medida por raíz (mm):</label>
+                            <div class="grid grid-cols-2 gap-2 mb-2">
+                                <div>
+                                    <label class="text-[0.6rem] block text-slate-500 mb-0.5">Mesial</label>
+                                    <input type="text" id="medida-mesial" placeholder="00" value="${medidaMesialPrevia}" class="w-full p-1 border border-slate-300 rounded text-xs bg-white" />
+                                </div>
+                                <div>
+                                    <label class="text-[0.6rem] block text-slate-500 mb-0.5">Distal</label>
+                                    <input type="text" id="medida-distal" placeholder="00" value="${medidaDistalPrevia}" class="w-full p-1 border border-slate-300 rounded text-xs bg-white" />
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="mt-2 pt-2 border-t border-slate-200">
+                            <button type="button" class="w-full text-center p-2 border border-blue-300 rounded bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs transition" onclick="guardarMedidasModalEndo('dos')">
+                                Guardar medidas de raíces
+                            </button>
+                        </li>
+
                         <li class="mt-2 pt-2 border-t border-slate-200">
                             <label class="block text-xs font-bold text-slate-700 mb-1">Observación:</label>
                             <input type="text" id="inputNotaEndodoncia" value="${notaPrevia}" placeholder="Detalle del tratamiento..." class="w-full p-2 border border-slate-300 rounded text-xs outline-none focus:border-blue-500 bg-white" />
@@ -3368,6 +3445,17 @@ else if (op.codigo === "1.17") {
                                 <span class="text-xs bg-blue-200 px-2 py-0.5 rounded font-bold">PP</span>
                             </button>
                         </li>
+                        <li class="mt-2 pt-2 border-t border-slate-200">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Medida raíz única (mm):</label>
+                            <input type="text" id="medida-unica" placeholder="00" value="${medidaUnicaPrevia}" class="w-full p-2 border border-slate-300 rounded text-xs bg-white" />
+                        </li>
+
+                        <li class="mt-2 pt-2 border-t border-slate-200">
+                            <button type="button" class="w-full text-center p-2 border border-blue-300 rounded bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs transition" onclick="guardarMedidasModalEndo('una')">
+                                Guardar medida de raíz
+                            </button>
+                        </li>
+
                         <li class="mt-2 pt-2 border-t border-slate-200">
                             <label class="block text-xs font-bold text-slate-700 mb-1">Observación / Detalle:</label>
                             <input type="text" id="inputNotaEndodoncia" value="${notaPrevia}" placeholder="Ej. Conducto único..." class="w-full p-2 border border-slate-300 rounded text-xs outline-none focus:border-blue-500 bg-white" />
@@ -4782,10 +4870,82 @@ function calcularCentroCoronaTemporal(bb, numero) {
                 }
             }
 
+            // 2b. Guardar estado en endodonciaMulti con medida de raíz única
+            const inputMedidaUni = document.getElementById('medida-unica');
+            if (!endodonciaMulti[numero]) {
+                endodonciaMulti[numero] = { sigla: sigla, raiz: 'unica', raices: {} };
+            } else {
+                endodonciaMulti[numero].sigla = sigla;
+                endodonciaMulti[numero].raiz = 'unica';
+                if (!endodonciaMulti[numero].raices) {
+                    endodonciaMulti[numero].raices = {};
+                }
+            }
+            if (!endodonciaMulti[numero].raices['unica']) {
+                endodonciaMulti[numero].raices['unica'] = {};
+            }
+            endodonciaMulti[numero].raices['unica'].medida = inputMedidaUni ? inputMedidaUni.value.trim() : '';
+
+            const inputHidden = document.getElementById('inputEndodonciaMulti');
+            if (inputHidden) {
+                inputHidden.value = JSON.stringify(endodonciaMulti);
+            }
+
             // 3. Dibujar línea recta vertical azul en la raíz
             const grupoDiente = elemento.querySelector('g');
             if (grupoDiente) {
-                dibujarEndodonciaUnirradicular(grupoDiente, sigla);
+                dibujarEndodonciaUnirradicular(grupoDiente, sigla, numero);
+            }
+
+            cerrarModal();
+        }
+
+        function guardarMedidasModalEndo(tipo) {
+            if (!dienteSeleccionado || !dienteSeleccionado.numero) return;
+            const numero = dienteSeleccionado.numero;
+
+            if (!endodonciaMulti[numero]) {
+                endodonciaMulti[numero] = { sigla: 'TC', raiz: 'todas', raices: {} };
+            }
+            if (!endodonciaMulti[numero].raices) {
+                endodonciaMulti[numero].raices = {};
+            }
+
+            if (tipo === 'tres') {
+                const raices = ['mesial', 'palatino', 'distal'];
+                raices.forEach(r => {
+                    const inp = document.getElementById('medida-' + r);
+                    if (inp) {
+                        if (!endodonciaMulti[numero].raices[r]) {
+                            endodonciaMulti[numero].raices[r] = {};
+                        }
+                        endodonciaMulti[numero].raices[r].medida = inp.value.trim();
+                    }
+                });
+            } else if (tipo === 'dos') {
+                const raices = ['mesial', 'distal'];
+                raices.forEach(r => {
+                    const inp = document.getElementById('medida-' + r);
+                    if (inp) {
+                        if (!endodonciaMulti[numero].raices[r]) {
+                            endodonciaMulti[numero].raices[r] = {};
+                        }
+                        endodonciaMulti[numero].raices[r].medida = inp.value.trim();
+                    }
+                });
+            } else if (tipo === 'una') {
+                const inp = document.getElementById('medida-unica');
+                if (inp) {
+                    if (!endodonciaMulti[numero].raices['unica']) {
+                        endodonciaMulti[numero].raices['unica'] = {};
+                    }
+                    endodonciaMulti[numero].raices['unica'].medida = inp.value.trim();
+                }
+            }
+
+            const inputHidden = document.getElementById('inputEndodonciaMulti');
+            if (inputHidden) {
+                inputHidden.value = JSON.stringify(endodonciaMulti);
             }
 
             cerrarModal();
@@ -4817,13 +4977,38 @@ function calcularCentroCoronaTemporal(bb, numero) {
                 }
             }
 
-// NUEVO: Guardar estado multirraiz para este diente
-    endodonciaMulti[numero] = { sigla: sigla, raiz: raizAfectada };
+// NUEVO: Guardar estado multirraiz para este diente con medidas por raíz
+    if (!endodonciaMulti[numero]) {
+        endodonciaMulti[numero] = { sigla: sigla, raiz: raizAfectada, raices: {} };
+    } else {
+        endodonciaMulti[numero].sigla = sigla;
+        endodonciaMulti[numero].raiz = raizAfectada;
+        if (!endodonciaMulti[numero].raices) {
+            endodonciaMulti[numero].raices = {};
+        }
+    }
+
+    // Leer medidas escritas en los inputs del modal (si existen)
+    ['mesial', 'distal', 'palatino'].forEach(r => {
+        const inp = document.getElementById('medida-' + r);
+        if (inp) {
+            if (!endodonciaMulti[numero].raices[r]) {
+                endodonciaMulti[numero].raices[r] = {};
+            }
+            endodonciaMulti[numero].raices[r].medida = inp.value.trim();
+        }
+    });
 
             // Dibujar las líneas en las raíces seleccionadas
             const grupoDiente = elemento.querySelector('g');
             if (grupoDiente) {
                 dibujarEndodonciaPorRaiz(grupoDiente, numero, raizAfectada);
+            }
+
+            // Guardar en el input hidden del formulario
+            const inputHidden = document.getElementById('inputEndodonciaMulti');
+            if (inputHidden) {
+                inputHidden.value = JSON.stringify(endodonciaMulti);
             }
 
             cerrarModal();
@@ -4853,13 +5038,16 @@ function calcularCentroCoronaTemporal(bb, numero) {
                 const xDistal = bb.x + 23;
 
                 if (raizAfectada === 'mesial' || raizAfectada === 'todas') {
-                    crearLineaAzul(grupoDiente, xMesial, yInicio, xMesial, yFin);
+                    const l = crearLineaAzul(grupoDiente, xMesial, yInicio, xMesial, yFin);
+                    l.onclick = (e) => { e.stopPropagation(); mostrarTooltipEndo(e, numero, 'mesial'); };
                 }
                 if (raizAfectada === 'palatino' || raizAfectada === 'todas') {
-                    crearLineaAzul(grupoDiente, xPalatino, yInicio, xPalatino, yFin);
+                    const l = crearLineaAzul(grupoDiente, xPalatino, yInicio, xPalatino, yFin);
+                    l.onclick = (e) => { e.stopPropagation(); mostrarTooltipEndo(e, numero, 'palatino'); };
                 }
                 if (raizAfectada === 'distal' || raizAfectada === 'todas') {
-                    crearLineaAzul(grupoDiente, xDistal, yInicio, xDistal, yFin);
+                    const l = crearLineaAzul(grupoDiente, xDistal, yInicio, xDistal, yFin);
+                    l.onclick = (e) => { e.stopPropagation(); mostrarTooltipEndo(e, numero, 'distal'); };
                 }
             } else {
                 // Coordenadas X para las 2 espinas del molar inferior
@@ -4867,15 +5055,20 @@ function calcularCentroCoronaTemporal(bb, numero) {
                 const xDistal = bb.x + 24;
 
                 if (raizAfectada === 'mesial' || raizAfectada === 'todas') {
-                    crearLineaAzul(grupoDiente, xMesial, yInicio, xMesial, yFin);
+                    const l = crearLineaAzul(grupoDiente, xMesial, yInicio, xMesial, yFin);
+                    l.onclick = (e) => { e.stopPropagation(); mostrarTooltipEndo(e, numero, 'mesial'); };
                 }
                 if (raizAfectada === 'distal' || raizAfectada === 'todas') {
-                    crearLineaAzul(grupoDiente, xDistal, yInicio, xDistal, yFin);
+                    const l = crearLineaAzul(grupoDiente, xDistal, yInicio, xDistal, yFin);
+                    l.onclick = (e) => { e.stopPropagation(); mostrarTooltipEndo(e, numero, 'distal'); };
                 }
             }
         }
 
         function crearLineaAzul(grupo, x1, y1, x2, y2) {
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+            // Línea visible fina (estética)
             const linea = document.createElementNS('http://www.w3.org/2000/svg', 'line');
             linea.setAttribute('class', 'marca-endodoncia');
             linea.setAttribute('x1', x1);
@@ -4887,10 +5080,112 @@ function calcularCentroCoronaTemporal(bb, numero) {
             linea.setAttribute('stroke-linecap', 'round');
             linea.style.stroke = '#2563eb';
             linea.style.strokeWidth = '2px';
-            grupo.appendChild(linea);
+            linea.style.cursor = 'pointer';
+            g.appendChild(linea);
+
+            // Área invisible más ancha para hacer clic fácil (8px de ancho)
+            const anchoClic = 8;
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            if (x1 === x2) {
+                // Línea vertical
+                rect.setAttribute('x', x1 - anchoClic / 2);
+                rect.setAttribute('y', Math.min(y1, y2));
+                rect.setAttribute('width', anchoClic);
+                rect.setAttribute('height', Math.abs(y2 - y1));
+            } else {
+                // Línea horizontal
+                rect.setAttribute('x', Math.min(x1, x2));
+                rect.setAttribute('y', y1 - anchoClic / 2);
+                rect.setAttribute('width', Math.abs(x2 - x1));
+                rect.setAttribute('height', anchoClic);
+            }
+            rect.setAttribute('fill', 'transparent');
+            rect.setAttribute('stroke', 'transparent');
+            rect.style.pointerEvents = 'all';
+            rect.style.cursor = 'pointer';
+            g.appendChild(rect);
+
+            grupo.appendChild(g);
+            return g;
         }
 
-        function dibujarEndodonciaUnirradicular(grupoDiente, valorCasilla) {
+        // --- TOOLTIP ENDODONCIA (TODAS LAS RAÍCES) ---
+        let tooltipEndo = null;
+        let tooltipDienteActual = null;
+        let tooltipRaizActual = null;
+
+        function mostrarTooltipEndo(e, numero, raiz) {
+            if (!tooltipEndo) return;
+            tooltipDienteActual = numero;
+            tooltipRaizActual = raiz;
+
+            const sigla = endodonciaMulti[numero] ? endodonciaMulti[numero].sigla : 'TC';
+            const raizData = endodonciaMulti[numero] && endodonciaMulti[numero].raices
+                ? endodonciaMulti[numero].raices[raiz]
+                : null;
+            const medida = raizData ? (raizData.medida || '') : '';
+
+            document.getElementById('tooltip-endo-sigla').textContent = sigla;
+            document.getElementById('tooltip-endo-raiz').textContent = raiz.charAt(0).toUpperCase() + raiz.slice(1);
+            document.getElementById('tooltip-endo-medida').value = medida;
+
+            // Coordenadas reales de pantalla (viewport) para position: fixed
+            tooltipEndo.style.left = (e.clientX + 12) + 'px';
+            tooltipEndo.style.top = (e.clientY + 12) + 'px';
+            tooltipEndo.style.display = 'block';
+        }
+
+        function ocultarTooltipEndo() {
+            if (tooltipEndo) {
+                tooltipEndo.style.display = 'none';
+                tooltipDienteActual = null;
+                tooltipRaizActual = null;
+            }
+        }
+
+        function guardarMedidaTooltipEndo() {
+            if (!tooltipDienteActual || !tooltipRaizActual) return;
+            const inputMedida = document.getElementById('tooltip-endo-medida');
+            const valorMedida = inputMedida ? inputMedida.value.trim() : '';
+
+            if (!endodonciaMulti[tooltipDienteActual]) {
+                endodonciaMulti[tooltipDienteActual] = { sigla: 'TC', raiz: tooltipRaizActual, raices: {} };
+            }
+            if (!endodonciaMulti[tooltipDienteActual].raices) {
+                endodonciaMulti[tooltipDienteActual].raices = {};
+            }
+            if (!endodonciaMulti[tooltipDienteActual].raices[tooltipRaizActual]) {
+                endodonciaMulti[tooltipDienteActual].raices[tooltipRaizActual] = {};
+            }
+            endodonciaMulti[tooltipDienteActual].raices[tooltipRaizActual].medida = valorMedida;
+
+            const inputHidden = document.getElementById('inputEndodonciaMulti');
+            if (inputHidden) {
+                inputHidden.value = JSON.stringify(endodonciaMulti);
+            }
+
+            ocultarTooltipEndo();
+        }
+
+        // Inicializar tooltip cuando el DOM esté listo (el HTML está después del script)
+        document.addEventListener('DOMContentLoaded', function() {
+            tooltipEndo = document.getElementById('tooltip-endo');
+            const btnCerrar = document.getElementById('tooltip-endo-cerrar');
+            if (btnCerrar) {
+                btnCerrar.addEventListener('click', guardarMedidaTooltipEndo);
+            }
+
+            document.addEventListener('click', function(e) {
+                if (!tooltipEndo || tooltipEndo.style.display === 'none') return;
+                // No cerrar si se hace clic dentro del tooltip (input, botón, etc.)
+                if (e.target.id === 'tooltip-endo-medida' || e.target.id === 'tooltip-endo-cerrar') return;
+                if (tooltipEndo.contains(e.target)) return;
+                if (e.target.classList.contains('marca-endodoncia')) return;
+                ocultarTooltipEndo();
+            });
+        });
+
+        function dibujarEndodonciaUnirradicular(grupoDiente, valorCasilla, numero) {
             grupoDiente.querySelectorAll('.marca-endodoncia').forEach(p => p.remove());
             if (!['TC', 'PC', 'PP'].includes(valorCasilla)) return;
 
@@ -4905,18 +5200,10 @@ function calcularCentroCoronaTemporal(bb, numero) {
             const yInicio = bb.y + 3;
             const yFin = bb.y + bb.height * 0.68; // Llega hasta el límite cervical de la corona
 
-            const linea = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            linea.setAttribute('class', 'marca-endodoncia');
-            linea.setAttribute('x1', cx);
-            linea.setAttribute('y1', yInicio);
-            linea.setAttribute('x2', cx);
-            linea.setAttribute('y2', yFin);
-            linea.setAttribute('stroke', '#2563eb');
-            linea.setAttribute('stroke-width', '2.2');
-            linea.setAttribute('stroke-linecap', 'round');
-            linea.style.stroke = '#2563eb';
-            linea.style.strokeWidth = '2.2px';
-            grupoDiente.appendChild(linea);
+            const g = crearLineaAzul(grupoDiente, cx, yInicio, cx, yFin);
+            if (numero) {
+                g.onclick = (e) => { e.stopPropagation(); mostrarTooltipEndo(e, numero, 'unica'); };
+            }
         }
 
        function dibujarDiastemaDiente(grupoDiente, valorCasilla) {
@@ -6413,7 +6700,7 @@ else if (['TC', 'PC', 'PP'].includes(valorCasilla)) {
         dibujarEndodonciaPorRaiz(grupoDiente, num, multi.raiz);
     } else {
         // Es unirradicular: línea central simple
-        dibujarEndodonciaUnirradicular(grupoDiente, valorCasilla);
+        dibujarEndodonciaUnirradicular(grupoDiente, valorCasilla, num);
     }
 }
 
@@ -6713,6 +7000,16 @@ else {
             }
         }
     </script>
+<div id="tooltip-endo" class="tooltip-endo" style="display:none;">
+    <span class="endo-badge" id="tooltip-endo-sigla">TC</span>
+    <span id="tooltip-endo-raiz"></span>
+    <br>
+    <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-top:0.2rem;">Medida (mm):</label>
+    <input type="text" id="tooltip-endo-medida" placeholder="00" style="width:60px; font-size:0.7rem; padding:0.15rem; border:1px solid #cbd5e1; border-radius:0.25rem; background:#ffffff; color:#0f172a; margin-top:0.1rem;" onclick="event.stopPropagation();" onmousedown="event.stopPropagation();">
+    <div style="margin-top:0.4rem; text-align:right;">
+        <button type="button" id="tooltip-endo-cerrar" style="background:#2563eb; color:#fff; border:none; padding:0.2rem 0.5rem; border-radius:0.25rem; cursor:pointer; font-size:0.7rem;" onclick="event.stopPropagation();">Guardar</button>
+    </div>
+</div>
 
 </body>
 
